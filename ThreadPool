@@ -1,0 +1,190 @@
+***// ExecutorService Framework.....***
+
+import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(3);
+
+        for (int i = 1; i <= 5; i++) {
+
+            int taskId = i;
+
+            executor.submit(() -> {
+                System.out.println(
+                    "Task " + taskId +
+                    " handled by " +
+                    Thread.currentThread().getName()
+                );
+            });
+        }
+
+        executor.shutdown();
+    }
+}
+
+
+Question.....
+
+1->. Food Delivery Order Processor
+Problem
+
+A food delivery app receives 20 orders.
+
+Only 3 chefs are available.
+
+Each chef can process one order at a time.
+
+Requirements
+Simulate chefs using fixed thread pool
+Each order takes 2 seconds
+Print:
+order started
+chef/thread name
+order completed
+Concepts Tested
+Concurrency limiting
+Producer-consumer style thinking
+Thread pool scheduling 
+
+
+Solution:
+
+import java.util.concurrent.*;
+
+class Codechef {
+
+    public static void main(String[] args) throws Exception {
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(3);
+
+        for (int i = 1; i <= 20; i++) {
+
+            int idx = i;
+
+            executor.submit(() -> {
+
+                try {
+
+                    System.out.println(
+                        "Order-no: " + idx +
+                        " by " +
+                        Thread.currentThread().getName() +
+                        " at: " +
+                        java.time.LocalTime.now()
+                    );
+
+                    Thread.sleep(2000);
+
+                    System.out.println(
+                        "Completed Order-no: " + idx +
+                        " at: " +
+                        java.time.LocalTime.now()
+                    );
+
+                } catch (InterruptedException e) {
+
+                    throw new RuntimeException(
+                        "Chef is not available, please wait..."
+                    );
+                }
+            });
+        }
+
+        executor.shutdown();
+    }
+}
+
+
+Question 2: 
+
+Problem: SMS Notification System with Retry + Rate Limiting
+Scenario
+
+You are building an SMS notification system.
+
+The system needs to send SMS messages to 20 users.
+
+But there are some constraints:
+
+Only 3 SMS worker threads are available.
+SMS sending may randomly fail.
+If sending fails, retry maximum 2 times.
+SMS provider allows only 5 SMS requests per second (rate limit).
+
+
+class Codechef {
+
+    public static void main(String[] args) throws Exception {
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(3);
+
+        int rateLimit = 5; // 5 SMS per second
+        int maxRetry = 2;
+
+        for (int i = 1; i <= 20; i++) {
+
+            int userId = i;
+
+            executor.submit(() -> {
+
+                int attempt = 1;
+
+while (attempt <= maxRetry) {
+
+    try {
+
+        Thread.sleep(1000 / rateLimit);
+
+        System.out.println(
+            "Sending SMS to User-" +
+            userId +
+            " by " +
+            Thread.currentThread().getName()
+        );
+
+        boolean failed = new Random().nextBoolean();
+
+        if (failed) {
+            throw new RuntimeException("SMS Failed");
+        }
+
+        System.out.println(
+            "SMS sent successfully to User-" + userId
+        );
+
+        break;
+
+    } catch (Exception e) {
+
+        System.out.println(
+            "Retrying User-" +
+            userId +
+            " Attempt: " +
+            attempt
+        );
+
+        if (attempt == maxRetry) {
+
+            System.out.println(
+                "SMS permanently failed for User-" +
+                userId
+            );
+        }
+
+        attempt++;
+    }
+}
+            });
+        }
+
+        executor.shutdown();
+    }
+}
+
+
+
